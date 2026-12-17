@@ -1,0 +1,46 @@
+diff --git a/apps/web/src/components/sidebar/SidebarUsageRings.tsx b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
+--- a/apps/web/src/components/sidebar/SidebarUsageRings.tsx
++++ b/apps/web/src/components/sidebar/SidebarUsageRings.tsx
+@@ -142,7 +142,7 @@
+ const BOTTOM = halfPath(false);
+ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+ 
+-/** One full meter, filling clockwise from 12 o'clock, for an account limited only by spend. */
++/** One full meter, filling clockwise from 12 o'clock, for a single usage window. */
+ function Full({ remaining }: { readonly remaining: number }) {
+   const filled = (Math.max(0, Math.min(100, remaining)) / 100) * CIRCUMFERENCE;
+   const circle = { cx: CENTER, cy: CENTER, r: RADIUS, fill: "none", stroke: "currentColor" };
+@@ -253,6 +253,7 @@
+ }) {
+   const gt = useGT();
+   const { session, weekly, monthly } = summary;
++  const fullWindow = weekly ? undefined : (session ?? monthly);
+   return (
+     <SharedTooltipTrigger
+       side="top"
+@@ -273,12 +274,12 @@
+       }
+     >
+       <svg aria-hidden viewBox={`0 0 ${SIZE} ${SIZE}`} className="size-4.5">
+-        {monthly ? (
+-          <Full remaining={monthly.remainingPercent} />
++        {fullWindow ? (
++          <Full remaining={fullWindow.remainingPercent} />
+         ) : (
+           <>
+-            <Half d={TOP} remaining={session ? session.remainingPercent : null} />
+-            <Half d={BOTTOM} remaining={weekly ? weekly.remainingPercent : null} />
++            <Half d={TOP} remaining={session?.remainingPercent ?? null} />
++            <Half d={BOTTOM} remaining={weekly?.remainingPercent ?? null} />
+           </>
+         )}
+         <ProviderMark summary={summary} />
+@@ -287,7 +288,7 @@
+   );
+ });
+ 
+-/** ChatGPT-style meters: the top half is the session window, the bottom half the weekly one. */
++/** Session-only and spend meters fill a circle. Split meters show the session above the weekly window. */
+ export const SidebarUsageRings = memo(function SidebarUsageRings({
+   summaries,
+   now,
