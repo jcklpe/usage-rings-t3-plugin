@@ -14,7 +14,7 @@ diff --git a/apps/web/src/components/sidebar/SidebarUsageRings.tsx b/apps/web/sr
  }) {
    const gt = useGT();
    const { session, weekly, monthly } = summary;
-+  const fullWindow = weekly ? undefined : (session ?? monthly);
++  const fullWindow = session && weekly ? undefined : (session ?? weekly ?? monthly);
    return (
      <SharedTooltipTrigger
        side="top"
@@ -40,7 +40,7 @@ diff --git a/apps/web/src/components/sidebar/SidebarUsageRings.tsx b/apps/web/sr
  });
  
 -/** ChatGPT-style meters: the top half is the session window, the bottom half the weekly one. */
-+/** Session-only and spend meters fill a circle. Split meters show the session above the weekly window. */
++/** A single window fills the circle. Paired session and weekly windows split it. */
  export const SidebarUsageRings = memo(function SidebarUsageRings({
    summaries,
    now,
